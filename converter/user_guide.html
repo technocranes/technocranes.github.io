@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Technocrane Data Converter - User Guide</title>
+    <title>Crane Move Editor - User Guide</title>
     <style>
       :root {
         color-scheme: dark;
@@ -12,8 +12,6 @@
         --line: #2d3540;
         --text: #e8ebef;
         --muted: #abb4bf;
-        --accent: #5aa7ef;
-        --accent-soft: #233549;
       }
 
       * {
@@ -69,8 +67,7 @@
         text-decoration: underline;
       }
 
-      nav a,
-      .button-link {
+      nav a {
         border: 1px solid #3a4654;
         border-radius: 4px;
         padding: 5px 10px;
@@ -156,37 +153,16 @@
         margin: 5px 0;
       }
 
-      code {
+      summary { cursor: pointer; color: var(--text); }
+      details[open] summary { margin-bottom: 8px; }
+
+      code,
+      kbd {
         border: 1px solid #354150;
         border-radius: 4px;
         padding: 1px 5px;
         background: #10151b;
         color: #d8e9ff;
-      }
-
-      .callout {
-        border-left: 3px solid var(--accent);
-        padding: 10px 12px;
-        background: var(--accent-soft);
-        color: var(--text);
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .card {
-        border: 1px solid #343e4a;
-        border-radius: 6px;
-        padding: 12px;
-        background: #131820;
-      }
-
-      .card strong {
-        display: block;
-        margin-bottom: 4px;
       }
 
       @media (max-width: 820px) {
@@ -203,17 +179,13 @@
         aside {
           position: static;
         }
-
-        .grid {
-          grid-template-columns: 1fr;
-        }
       }
     </style>
   </head>
   <body>
     <header>
       <div class="bar">
-        <div class="brand">Technocrane Data Converter User Guide</div>
+        <div class="brand">Crane Move Editor User Guide</div>
         <nav>
           <a href="data_converter_gui.html">Open App</a>
           <a href="https://www.supertechno.com/" target="_blank" rel="noopener">Technocrane</a>
@@ -222,169 +194,87 @@
     </header>
 
     <main>
-      <aside>
+      <aside aria-label="Guide contents">
         <h2>Contents</h2>
-        <a href="#overview">Overview</a>
-        <a href="#quick-start">Quick Start</a>
-        <a href="#import-export">Import / Export</a>
-        <a href="#options">Options</a>
-        <a href="#preview">Preview</a>
-        <a href="#timeline">Timeline</a>
-        <a href="#shortcuts">Shortcuts</a>
-        <a href="#inspection">Inspection</a>
-        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#quick-start">Open and export</a>
+        <a href="#layers">Edit a camera move</a>
+        <a href="#retime">Retime by speed</a>
+        <a href="#crane">Work with a crane</a>
+        <a href="#options">Choose export settings</a>
+        <a href="#shortcuts">Controls and shortcuts</a>
       </aside>
 
       <article>
         <section id="overview">
-          <h1>Technocrane Data Converter</h1>
-          <p>
-            The converter reads Technocrane CGI files and FBX camera animation,
-            shows the motion in a browser-based preview, and exports the result
-            back to CGI or FBX.
-          </p>
-          <p class="callout">
-            The browser version runs fully in the page for file conversion.
-            Files are loaded into the browser session and exported as downloads.
-          </p>
+          <h1>Crane Move Editor</h1>
+          <h2 id="quick-start">Open and export</h2>
+          <ol id="import-export">
+            <li>To start from a recording, choose a <code>.cgi</code> or <code>.fbx</code> file under <strong>Input</strong> and click <strong>Load</strong>. For a CGI recording with timecode breaks, enable <strong>Split into takes at gaps</strong> before loading.</li>
+            <li>To animate from scratch, use the still camera provided at startup. <strong>Default camera</strong> replaces the open scene with a fresh five-second take.</li>
+            <li>Enter an <strong>Output</strong> name ending in <code>.cgi</code> or <code>.fbx</code> and click <strong>Export</strong>. Export uses the open scene and downloads the result in your browser. To switch input files, click <strong>Load</strong> first.</li>
+          </ol>
+          <p id="troubleshooting">If the download does not start, check <strong>Log</strong> for the validation or export message.</p>
         </section>
 
-        <section id="quick-start">
-          <h2>Quick Start</h2>
+        <section id="layers">
+          <h2>Edit a camera move</h2>
+          <p>FBX files and the default camera are ready to edit in <strong>Animation Layers</strong>. For CGI, click <strong>Edit as layers</strong> to turn the recorded samples into the base layer.</p>
+          <ol id="moving-the-camera">
+            <li>Choose the take and move the playhead to the frame you want. Select a layer or add an <strong>Additive</strong> layer for an offset. Use <strong>Override</strong> to replace motion from lower layers and adjust its weight to blend.</li>
+            <li id="preview">In <strong>Preview</strong>, click the camera body and use <kbd>W</kbd> to move or <kbd>E</kbd> to rotate. Press <kbd>K</kbd> over the view to key the pose on the current layer before moving the playhead. To check framing, choose the camera in the view’s top-right list.</li>
+            <li>Select a property in <strong>Animation Layers</strong> to see its curves in the <strong>FCurve Editor</strong>. Choose <strong>Layer</strong> to edit keys, <strong>Final</strong> to overlay the blend, or <strong>Result</strong> to inspect the blended motion.</li>
+          </ol>
+          <details>
+            <summary>Clean up recorded curves</summary>
+            <ul>
+              <li><strong>Unroll</strong> removes angle jumps across 360°. <strong>Resample</strong> places a key on every frame between each curve’s first and last keys.</li>
+              <li><strong>Butterworth</strong> smooths jitter. Lower the cutoff for more smoothing. Use <strong>Zero phase</strong> to keep the motion in time. Orientation filtering processes all three rotation channels together.</li>
+              <li><strong>Reduce</strong> removes keys within a tolerance. Select keys first to limit reduction to the span between them. Check the reported maximum change.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section id="retime">
+          <h2>Retime by speed</h2>
+          <p>Use camera translation to control how fast the camera travels along its existing path.</p>
           <ol>
-            <li>Open the app and use the <strong>Input</strong> row to choose a <code>.cgi</code> or <code>.fbx</code> file.</li>
-            <li>Click <strong>Load</strong> to import the source and update the preview, timeline, and inspector.</li>
-            <li>Use the <strong>Output</strong> row to choose an output file name.</li>
-            <li>Review the options that apply to your export.</li>
-            <li>Click <strong>Export</strong>. In the browser build, the output file downloads automatically.</li>
+            <li>In the FCurve Editor’s editable <strong>Layer</strong> source, select Translation X, Y and Z. Right-click the channels and choose <strong>Calculate Velocity as a Vector</strong>. This gives one speed for the whole path. For a single axis, calculate its velocity per channel.</li>
+            <li>Keep the calculated velocity visible and click <strong>Retime</strong>. To work on just part of the move, select source keys spanning that interval before opening Retime.</li>
+            <li>Edit the <strong>Target</strong> curve, which starts from the existing velocity. For a steady speed, choose <strong>Replace speed profile</strong> → <strong>Constant speed</strong>, then set the target keys to the desired value in the graph’s units.</li>
+            <li>Choose <strong>Use drawn speeds</strong> to let the finish frame change. A slower target takes longer. If the last key is zero, the editor stretches or compresses the whole profile in time so the stop lands at the path’s end. Choose <strong>Fit to current duration</strong> to keep the finish frame and scale the speeds.</li>
+            <li>Enable <strong>Other curves too</strong> if rotation or other curves on the layer must stay in sync. Use <strong>Preview on playback</strong> to try the move. Check the green <strong>Result</strong> curve and maximum measured error, then <strong>Apply</strong> as one undo step or <strong>Cancel</strong>.</li>
           </ol>
         </section>
 
-        <section id="import-export">
-          <h2>Import / Export Panel</h2>
-          <div class="grid">
-            <div class="card">
-              <strong>Input</strong>
-              <p>Select the source file. Supported inputs are <code>.cgi</code> and <code>.fbx</code>.</p>
-            </div>
-            <div class="card">
-              <strong>Load</strong>
-              <p>Imports the selected source into the app without writing a new file.</p>
-            </div>
-            <div class="card">
-              <strong>Output</strong>
-              <p>Sets the target file name. Use <code>.fbx</code> for FBX export or <code>.cgi</code> for CGI export.</p>
-            </div>
-            <div class="card">
-              <strong>Export</strong>
-              <p>Writes the converted data using the selected output path and options.</p>
-            </div>
-          </div>
+        <section id="crane">
+          <h2>Work with a crane</h2>
+          <p>Choose the TC22 or TechnoDolly 10, 15 or 25 under <strong>Crane type</strong>. The crane mode determines which curves to edit.</p>
+          <ul>
+            <li><strong>Simulate</strong> makes the crane follow the animated camera. Edit <strong>Camera curves</strong> and inspect <strong>Crane curves (preview)</strong> to see the resulting axis motion.</li>
+            <li><strong>Drive</strong> makes the camera follow the animated crane axes. Edit <strong>Crane curves</strong>. Use <strong>Bake to a new camera</strong> for a separate camera with position and rotation keys while the crane keeps driving the original.</li>
+            <li><strong>Check the take</strong> compares the move with the active crane limits. Click a reported excess to jump to its worst frame. Only configured limits are checked.</li>
+          </ul>
         </section>
 
         <section id="options">
-          <h2>Options</h2>
-          <h3>Common Options</h3>
-          <p>
-            <strong>Use custom frame rate</strong> controls the rate used when
-            importing CGI data that needs an explicit frame rate.
-          </p>
-
-          <h3>FBX Options</h3>
+          <h2>Choose export settings</h2>
           <ul>
-            <li><strong>Resample</strong> affects FBX input only. Use <code>0</code> to auto-detect the resample rate.</li>
-            <li><strong>Relative time</strong> exports keys starting at time zero while preserving timecode metadata.</li>
-            <li><strong>Euler filter</strong> reduces rotation discontinuities during FBX export.</li>
-            <li><strong>ASCII / Binary</strong> selects the FBX output encoding.</li>
-            <li><strong>Camera name</strong>, <strong>Animation name</strong>, and <strong>Comment</strong> set FBX metadata.</li>
-          </ul>
-
-          <h3>Camera Lens</h3>
-          <p>
-            Enable calibrated FOV output when converting Technocrane zoom values
-            into FBX camera field-of-view data. Chip width and height are in
-            millimeters.
-          </p>
-        </section>
-
-        <section id="preview">
-          <h2>Preview</h2>
-          <p>
-            The Preview tab shows the imported camera trajectory, a current
-            camera marker, frustum, grid, and crane model. Use the mouse to
-            orbit, pan, and zoom the view.
-          </p>
-          <p>
-            The Crane Preview tab controls whether the crane, scene grid, and
-            textured floor are visible.
-          </p>
-        </section>
-
-        <section id="timeline">
-          <h2>Timeline</h2>
-          <ul>
-            <li><strong>Play</strong> starts or stops playback.</li>
-            <li><strong>|&lt;</strong> and <strong>&gt;|</strong> jump to the selected playback range.</li>
-            <li><strong>&lt;</strong> and <strong>&gt;</strong> step one imported sample at a time.</li>
-            <li><strong>[=T</strong> and <strong>T=]</strong> set the playback range start or end to the current time.</li>
-            <li><strong>Timecode</strong> switches the current-time field between seconds and timecode display.</li>
+            <li><strong>CGI</strong> records the main camera’s evaluated move, including motion driven by the crane.</li>
+            <li><strong>FBX for playback.</strong> Leave <strong>Keep animation layers</strong> off to bake the blended camera. Enable <strong>Relative time</strong> to start at zero or turn it off to retain recorded timing.</li>
+            <li><strong>FBX for further editing.</strong> Enable <strong>Keep animation layers</strong> to preserve curves, weights and blend modes. Tick <strong>Include the crane</strong> to embed its rig and meshes, including objects parented under its joints. For a driven camera, <strong>Bake the crane’s move</strong> writes camera keys into the exported copy.</li>
+            <li><strong>Calibrated FOV output</strong> converts calibrated zoom to camera field of view. Enter the sensor width and height in millimetres.</li>
           </ul>
         </section>
 
         <section id="shortcuts">
-          <h2>Keyboard Shortcuts</h2>
-          <div class="grid">
-            <div class="card">
-              <strong><code>Space</code></strong>
-              <p>Play or stop timeline playback.</p>
-            </div>
-            <div class="card">
-              <strong><code>Left Arrow</code> / <code>Right Arrow</code></strong>
-              <p>Step to the previous or next imported sample.</p>
-            </div>
-            <div class="card">
-              <strong><code>Home</code></strong>
-              <p>Jump to the selected playback range start.</p>
-            </div>
-            <div class="card">
-              <strong><code>End</code></strong>
-              <p>Jump to the selected playback range end.</p>
-            </div>
-            <div class="card">
-              <strong><code>F</code></strong>
-              <p>Frame the visible FCurve Editor channels when the curve editor is focused or hovered.</p>
-            </div>
-          </div>
-
-          <h3>Mouse Controls</h3>
+          <h2>Controls and shortcuts</h2>
           <ul>
-            <li><strong>Preview right-drag</strong>: orbit the 3D view.</li>
-            <li><strong>Preview middle-drag</strong>: pan the 3D view.</li>
-            <li><strong>Preview wheel</strong>: zoom the 3D view.</li>
-            <li><strong>FCurve left-click</strong>: select the nearest visible key.</li>
-            <li><strong>FCurve left-drag</strong>: rectangle-select keys.</li>
-            <li><strong>FCurve middle-drag</strong>: pan the curve view.</li>
-            <li><strong>FCurve right-drag</strong>: zoom the curve view.</li>
+            <li id="timeline"><strong>Timeline.</strong> Drag the lower range handles to set the playback window. <kbd>Space</kbd> plays or stops, the arrow keys step, and <kbd>Home</kbd> / <kbd>End</kbd> jump to its ends. Enable <strong>Loop</strong> to repeat or <strong>Snap</strong> to snap to frames.</li>
+            <li><strong>Preview.</strong> Right-drag to orbit, middle-drag to pan and scroll to zoom.</li>
+            <li><strong>FCurve Editor.</strong> Press <kbd>F</kbd> to frame visible curves. Drag a box to select keys. Ctrl-drag keys to lock movement to one axis. Middle-drag to pan and right-drag to zoom.</li>
+            <li><strong>Undo / redo.</strong> Use <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> with the Preview, Animation Layers or FCurve Editor focused.</li>
           </ul>
-        </section>
-
-        <section id="inspection">
-          <h2>Inspection And Logs</h2>
-          <p>
-            Scene Inspector summarizes the loaded source and current frame.
-            Snapshot stores a temporary comparison copy of the current import.
-            Log records import, export, validation, and preview messages.
-          </p>
-        </section>
-
-        <section id="troubleshooting">
-          <h2>Troubleshooting</h2>
-          <ul>
-            <li>If no file downloads, check the Log tab for validation or export errors.</li>
-            <li>If the preview is empty, load a source file first and confirm it contains camera samples.</li>
-            <li>If browser memory runs out, try a smaller source file or use the desktop build.</li>
-            <li>If a changed web build does not appear, hard-refresh the browser page.</li>
-          </ul>
+          <p id="inspection">Use <strong>Scene Inspector</strong> to check the current frame and <strong>Snapshot</strong> to keep a temporary comparison of the move.</p>
         </section>
       </article>
     </main>
