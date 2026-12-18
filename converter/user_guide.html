@@ -197,6 +197,7 @@
       <aside aria-label="Guide contents">
         <h2>Contents</h2>
         <a href="#quick-start">Open and export</a>
+        <a href="#resave">Update older FBX files</a>
         <a href="#layers">Edit a camera move</a>
         <a href="#retime">Retime by speed</a>
         <a href="#crane">Work with a crane</a>
@@ -214,6 +215,16 @@
             <li>Enter an <strong>Output</strong> name ending in <code>.cgi</code> or <code>.fbx</code> and click <strong>Export</strong>. Export uses the open scene and downloads the result in your browser. To switch input files, click <strong>Load</strong> first.</li>
           </ol>
           <p id="troubleshooting">If the download does not start, check <strong>Log</strong> for the validation or export message.</p>
+        </section>
+
+        <section id="resave">
+          <h2>Update older FBX files</h2>
+          <p>FBX files saved by earlier versions can open in Cinema 4D with the camera’s rotation locked. <strong>File &gt; Resave (batch)...</strong> writes one or more <code>.fbx</code> files again with the current version, keeping their cameras, animation and takes as they are. Each animated camera then starts at the pose of its first frame.</p>
+          <ul>
+            <li>Select several files in the file dialog at once.</li>
+            <li>Each file is saved as <code>&lt;name&gt;_resaved.fbx</code>: downloaded in the browser, written next to the original in the desktop app. The originals and the open scene stay unchanged.</li>
+            <li>A file that cannot be read is listed in <strong>Log</strong>; the others are still saved.</li>
+          </ul>
         </section>
 
         <section id="layers">
